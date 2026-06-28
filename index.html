@@ -140,31 +140,18 @@
 
 </div>
 
-  <script>
+<script>
   const canvas = document.getElementById("gameCanvas");
   const ctx = canvas.getContext("2d");
 
   let gameState = 'init';
   let selectedAircraft = 'kaan';
 
-  // GENİŞLETİLDİ: Başlangıç x koordinatları ve fare konumu ekranın ortası (380) yapıldı
   let jet = { x: 380, y: 360, width: 28, height: 42, maxHp: 10, hp: 10 };
   let obstacles = [];
   let items = [];
   let score = 0;
-  let highScore = 0;
   let frame = 0;
-  let mouseX = 380;
-  
-  let pulseRadius = 0; 
-  let flameToggle = 0; 
-  let radarWaveAnimate = 0; 
-
-  let powerUps = {
-    tf35000: { active: false, timer: 0, label: "TF35000 MOTORU (SÜPER HIZ + GÖRÜNMEZLİK)" },
-    stealth: { active: false, timer: 0, label: "GÖRÜNMEZLİK BOYASI (ÖLÜMSÜZ)" },
-    aselsan: { active: false, timer: 0, label: "ASELSAN BURUN RADARI (ERKEN UYARI)" }
-  };
 
   function changeScreen(fromId, toId) {
     document.getElementById(fromId).classList.remove('active');
@@ -184,22 +171,38 @@
     resetGame();
   }
 
+  function resetGame() {
+    jet = { x: 380, y: 360, width: 28, height: 42, maxHp: 10, hp: 10 };
+    obstacles = []; 
+    items = []; 
+    score = 0; 
+    frame = 0;
+    requestAnimationFrame(updateGame);
+  }
+
+  function updateGame() {
+    if (gameState !== 'playing') return;
+    
+    // Basit bir test: Canvas'ı temizle ve oyunun çalıştığını göster
+    ctx.fillStyle = "#060810";
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    
+    // Burada jetini ve engellerini çizeceksin
+    ctx.fillStyle = "#e30613";
+    ctx.fillRect(jet.x, jet.y, jet.width, jet.height);
+    
+    frame++;
+    requestAnimationFrame(updateGame);
+  }
+
   function drawPreviews() {
     let cK = document.getElementById("previewKaan").getContext("2d");
-    cK.fillStyle
-    // Ve ek olarak:
-    function resetGame() {
-        jet = { x: 380, y: 360, width: 28, height: 42, maxHp: 10, hp: 10 };
-        obstacles = []; items = []; score = 0; frame = 0;
-        requestAnimationFrame(updateGame);
-    }
-
-    function updateGame() {
-        if (gameState !== 'playing') return;
-        // Oyun döngüsü mantığını buraya taşı
-        frame++;
-        requestAnimationFrame(updateGame);
-    }
+    cK.fillStyle = "#e30613";
+    cK.fillRect(20, 20, 60, 50);
+  }
+  
+  // Önizlemeleri çiz
+  drawPreviews();
   </script>
 </body>
 </html>

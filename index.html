@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <title>KAAN: GörevimizTürkiye</title>
+  <style>
+    body {
+      margin: 0;
+      padding: 10px;
+      background: transparent;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      overflow: hidden;
+    }
+    .game-container {
+      position: relative;
+      width: 100%;
+      max-width: 800px; /* GENİŞLETİLDİ: 580px'den 800px'e çıkarıldı */
+      background: rgba(255, 255, 255, 0.85);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border-radius: 24px;
+      padding: 20px;
+      box-shadow: 0 12px 40px rgba(0, 0, 0, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.5);
+      text-align: center;
+      color: #fff;
+    }
+    
+    .screen { 
+      display: none; 
+      background: #060810; 
+      border-radius: 16px; 
+      padding: 25px; 
+      box-sizing: border-box; 
+      min-height: 480px; /* GENİŞLETİLDİ: Dikey alan artırıldı */
+    }
+    .screen.active { display: flex; flex-direction: column; justify-content: center; align-items: center; }
+
+    .btn {
+      background: linear-gradient(135deg, #0052a3, #003366); 
+      color: white; border: none; padding: 14px 35px; border-radius: 30px;
+      font-size: 15px; font-weight: 800; cursor: pointer; letter-spacing: 0.5px;
+      box-shadow: 0 6px 20px rgba(0, 51, 102, 0.4); transition: all 0.3s ease;
+      margin-top: 20px; text-transform: uppercase;
+    }
+    .btn:hover { transform: scale(1.05); box-shadow: 0 8px 25px rgba(0, 82, 163, 0.6); }
+    .btn-red { background: linear-gradient(135deg, #e30613, #b0010c); box-shadow: 0 6px 20px rgba(227, 6, 19, 0.3); }
+    .btn-red:hover { box-shadow: 0 8px 25px rgba(227, 6, 19, 0.5); }
+
+    .brand-wrapper { display: flex; align-items: center; justify-content: center; gap: 15px; margin-bottom: 5px; }
+    .tusas-text { font-size: 32px; font-weight: 800; color: #e30613; letter-spacing: -0.5px; text-shadow: 0 0 15px rgba(227,6,19,0.2); }
+    
+    .tusas-logo { position: relative; width: 28px; height: 28px; }
+    .tusas-logo::before, .tusas-logo::after { content: ''; position: absolute; border-style: solid; }
+    .tusas-logo::before { top: 2px; left: 0; border-width: 0 14px 14px 14px; border-color: transparent transparent #e30613 transparent; }
+    .tusas-logo::after { top: 14px; left: 4px; border-width: 0 10px 10px 10px; border-color: transparent transparent #003366 transparent; }
+
+    #welcomeScreen h2 { font-size: 20px; color: #fff; margin: 0 0 30px 0; font-weight: 700; }
+
+    .grid-box { display: flex; gap: 15px; width: 100%; margin-bottom: 20px; }
+    .dost-section { background: rgba(0, 242, 254, 0.04); border: 1px solid rgba(0, 242, 254, 0.15); border-radius: 12px; padding: 12px; flex: 1; }
+    .dusman-section { background: rgba(237, 52, 53, 0.04); border: 1px solid rgba(237, 52, 53, 0.15); border-radius: 12px; padding: 12px; flex: 1; }
+    .info-title { font-size: 12px; font-weight: 800; margin-bottom: 10px; }
+    .dost-title { color: #22c55e; } .dusman-title { color: #ef4444; }
+    .item-row { font-size: 11px; text-align: left; margin: 6px 0; color: #cbd5e1; }
+
+    .aircraft-grid { display: flex; gap: 12px; width: 100%; margin-top: 15px; }
+    .aircraft-card {
+      flex: 1; background: rgba(255,255,255,0.03); border: 2px solid rgba(255,255,255,0.1);
+      border-radius: 16px; padding: 15px 10px; cursor: pointer; transition: all 0.25s ease;
+      display: flex; flex-direction: column; align-items: center; justify-content: space-between;
+    }
+    .aircraft-card:hover { background: rgba(255,255,255,0.07); border-color: rgba(255,255,255,0.3); }
+    .aircraft-card.selected { border-color: #22c55e !important; background: rgba(34, 197, 94, 0.06); box-shadow: 0 0 15px rgba(34,197,94,0.2); }
+    .aircraft-card span { font-size: 12px; font-weight: 700; margin-top: 15px; color: #fff; }
+    .aircraft-card p { font-size: 9px; color: #94a3b8; margin: 4px 0 0 0; }
+    .preview-canvas { background: #0b0d19; border-radius: 8px; pointer-events: none; }
+
+    canvas#gameCanvas { display: none; border-radius: 16px; margin: 0 auto; max-width: 100%; transition: height 0.3s ease; }
+  </style>
+</head>
+<body>
+  <div class="game-container">
+  
+  <canvas id="gameCanvas" width="760" height="420"></canvas>
+
+  <div id="welcomeScreen" class="screen active">
+    <div class="brand-wrapper">
+      <div class="tusas-text">TUSAŞ</div>
+      <div class="tusas-logo"></div> 
+    </div>
+    <h2>GÖREVİMİZ TÜRKİYE</h2>
+    <button class="btn" onclick="changeScreen('welcomeScreen', 'briefingScreen')">Oyuna Başla</button>
+  </div>
+
+  <div id="briefingScreen" class="screen">
+    <div style="color: #00f2fe; font-weight: 800; font-size: 15px; margin-bottom: 20px;">GÖREV BRİFİNGİ</div>
+    <div class="grid-box">
+      <div class="dost-section">
+        <div class="info-title dost-title">DOST UNSURLAR</div>
+        <div class="item-row">🟨 <b>TF35000:</b> Süper Hız + Görünmezlik (3s)</div>
+        <div class="item-row">🟪 <b>Stealth Boya:</b> Görünmezlik (5s)</div>
+        <div class="item-row">🟦 <b>ASELSAN Radar:</b> Erken Görüş Alanı (3s)</div>
+      </div>
+      <div class="dusman-section">
+        <div class="info-title dusman-title">DÜŞMAN UNSURLAR</div>
+        <div class="item-row">🟥 <b>Blok Duvar:</b> -1 CAN hasar verir.</div>
+        <div class="item-row">⭕ <b>Radar Bariyeri:</b> Yeşil içi boş halka (-1 CAN)</div>
+        <div class="item-row">🔺 <b>Düşman Jeti:</b> -2 CAN hasar verir.</div>
+        <div class="item-row">🟧 <b>Uçaksavar:</b> Çapraz hızlı roket (-3 CAN)</div>
+      </div>
+    </div>
+    <button class="btn" onclick="changeScreen('briefingScreen', 'selectScreen')">İleri</button>
+  </div>
+
+  <div id="selectScreen" class="screen">
+    <div style="color: #00f2fe; font-weight: 800; font-size: 15px;">HAVA ARACINI SEÇ</div>
+    <div class="aircraft-grid">
+      <div class="aircraft-card selected" onclick="selectAircraft('kaan', this)">
+        <canvas class="preview-canvas" id="previewKaan" width="100" height="90"></canvas>
+        <span>KAAN TFX</span>
+        <p>Milli Muharip</p>
+      </div>
+      <div class="aircraft-card" onclick="selectAircraft('hurjet', this)">
+        <canvas class="preview-canvas" id="previewHurjet" width="100" height="90"></canvas>
+        <span>HÜRJET</span>
+        <p>Hafif Taarruz</p>
+      </div>
+      <div class="aircraft-card" onclick="selectAircraft('ankaiii', this)">
+        <canvas class="preview-canvas" id="previewAnkaiii" width="100" height="90"></canvas>
+        <span>ANKA-III</span>
+        <p>İnsansız Stealth</p>
+      </div>
+    </div>
+    <button class="btn btn-red" onclick="startGame()">Gözümüz Yükseklerde!</button>
+  </div>
+
+</div>
+
+  <script>
+  const canvas = document.getElementById("gameCanvas");
+  const ctx = canvas.getContext("2d");
+
+  let gameState = 'init';
+  let selectedAircraft = 'kaan';
+
+  // GENİŞLETİLDİ: Başlangıç x koordinatları ve fare konumu ekranın ortası (380) yapıldı
+  let jet = { x: 380, y: 360, width: 28, height: 42, maxHp: 10, hp: 10 };
+  let obstacles = [];
+  let items = [];
+  let score = 0;
+  let highScore = 0;
+  let frame = 0;
+  let mouseX = 380;
+  
+  let pulseRadius = 0; 
+  let flameToggle = 0; 
+  let radarWaveAnimate = 0; 
+
+  let powerUps = {
+    tf35000: { active: false, timer: 0, label: "TF35000 MOTORU (SÜPER HIZ + GÖRÜNMEZLİK)" },
+    stealth: { active: false, timer: 0, label: "GÖRÜNMEZLİK BOYASI (ÖLÜMSÜZ)" },
+    aselsan: { active: false, timer: 0, label: "ASELSAN BURUN RADARI (ERKEN UYARI)" }
+  };
+
+  function changeScreen(fromId, toId) {
+    document.getElementById(fromId).classList.remove('active');
+    document.getElementById(toId).classList.add('active');
+  }
+
+  function selectAircraft(type, element) {
+    selectedAircraft = type;
+    document.querySelectorAll('.aircraft-card').forEach(card => card.classList.remove('selected'));
+    element.classList.add('selected');
+  }
+
+  function startGame() {
+    document.getElementById('selectScreen').classList.remove('active');
+    canvas.style.display = "block";
+    gameState = 'playing';
+    resetGame();
+  }
+
+  function drawPreviews() {
+    let cK = document.getElementById("previewKaan").getContext("2d");
+    cK.fillStyle
+    // Ve ek olarak:
+    function resetGame() {
+        jet = { x: 380, y: 360, width: 28, height: 42, maxHp: 10, hp: 10 };
+        obstacles = []; items = []; score = 0; frame = 0;
+        requestAnimationFrame(updateGame);
+    }
+
+    function updateGame() {
+        if (gameState !== 'playing') return;
+        // Oyun döngüsü mantığını buraya taşı
+        frame++;
+        requestAnimationFrame(updateGame);
+    }
+  </script>
+</body>
+</html>
